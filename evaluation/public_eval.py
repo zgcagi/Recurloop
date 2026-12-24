@@ -469,7 +469,7 @@ def _grade_gen(case, completion, code_mode="export", docker_image="recurloop-cod
     if task in ("gsm8k", "gsm_symbolic"):
         return numeric_answer(completion) == numeric_answer(str(case["gold"]))
     if task == "bbh":
-        hits = re.findall(r"(?<=the answer is )(.*?)(?:\.|$)", completion)
+        hits = re.findall(r"(?<=the answer is )(.*?)(?:\.(?:\s|$)|$)", completion)
         pred = hits[0].strip() if hits else ""
         return pred == case["gold"]
     if task == "math500":

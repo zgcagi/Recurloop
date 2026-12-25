@@ -50,6 +50,8 @@ out = model.generate(ids, max_new_tokens=32, do_sample=False)
 print(tokenizer.decode(out[0].tolist()))
 ```
 
+If an older local snapshot raises a missing `num_hidden_layers` error in `generate()`, refresh `configuration_recurloop.py` from the same Hugging Face model repository. All four checkpoints include the [configuration fix](https://github.com/zgcagi/Recurloop/pull/2) and keep their original weights.
+
 The [generation example](examples/generate.py) defaults to two passes at depth eight with Parallel KV caching (`--backend fast` enables fused Triton kernels and CUDA Graphs). The model argument also accepts a local checkpoint directory.
 
 ## Architecture
@@ -105,7 +107,9 @@ pip install -e '.[grading]'   # in NVIDIA NGC containers, prefix with: PIP_CONST
 python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task gsm8k
 ```
 
-See the [evaluation guide](evaluation/README.md) for all tasks, multi-GPU sharding, Docker code grading, and exact frozen-input paper replay.
+**Reproducing earlier evaluations.** [PR #2](https://github.com/zgcagi/Recurloop/pull/2) updated HellaSwag preprocessing, MBPP+ examples, and BBH stopping and answer extraction in the public runner. It also changed shared grading helpers for negative currency amounts and malformed plane equations. To rescore frozen outputs with the previous rules, use [commit `7eeb4d8`](https://github.com/zgcagi/Recurloop/tree/7eeb4d84aa5f359cdac17a3511446d0c3871f0d0). The bundled paper counts are unchanged.
+
+See the [evaluation guide](evaluation/README.md) for all tasks, multi-GPU sharding, Docker code grading, and frozen-input replay.
 
 **Measure decoding speed.** The [latency benchmark](benchmarks/latency.py) measures time to first token and decoding throughput across all five decoding strategies on a single GPU using built-in standard prompts (or pass `--data-dir "$RECURLOOP_EVAL_DIR"` for exact paper prompt replay). [Release checks](provenance/README.md) report the measured H100 latency and replay coverage.
 
